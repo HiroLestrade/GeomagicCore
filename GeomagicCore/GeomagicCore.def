@@ -1,0 +1,10 @@
+LIBRARY GeomagicCore
+
+EXPORTS
+    GeomagicDevice_Create
+    GeomagicDevice_Destroy
+    GeomagicDevice_Initialize
+    GeomagicDevice_Calibrate
+    GeomagicDevice_GetJointAngles
+    GeomagicDevice_SetTorques
+    GeomagicDevice_IsInitialized

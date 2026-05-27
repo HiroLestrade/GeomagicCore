@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Device">
+      <UniqueIdentifier>{A1B2C3D4-E5F6-4A5B-8C9D-0E1F2A3B4C5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Model">
+      <UniqueIdentifier>{B2C3D4E5-F6A7-5B6C-9D0E-1F2A3B4C5D6E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Control">
+      <UniqueIdentifier>{C3D4E5F6-A7B8-6C7D-0E1F-2A3B4C5D6E7F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Estimation">
+      <UniqueIdentifier>{D4E5F6A7-B8C9-7D8E-1F2A-3B4C5D6E7F8A}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="stdafx.cpp" />
+    <ClCompile Include="GeomagicExports.cpp" />
+    <ClCompile Include="Device\GeomagicDevice.cpp">
+      <Filter>Device</Filter>
+    </ClCompile>
+    <ClCompile Include="Device\GeomagicScheduler.cpp">
+      <Filter>Device</Filter>
+    </ClCompile>
+    <ClCompile Include="Model\GeomagicModel.cpp">
+      <Filter>Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\JointController.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\PIDController.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\PolyTrajectory.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Estimation\DirectEstimation.cpp">
+      <Filter>Estimation</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="GeomagicCoreAPI.h" />
+    <ClInclude Include="GeomagicExports.h" />
+    <ClInclude Include="Device\GeomagicDevice.h">
+      <Filter>Device</Filter>
+    </ClInclude>
+    <ClInclude Include="Device\GeomagicScheduler.h">
+      <Filter>Device</Filter>
+    </ClInclude>
+    <ClInclude Include="Model\GeomagicModel.h">
+      <Filter>Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\IController.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\ITrajectory.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\JointController.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\PIDController.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\PolyTrajectory.h">
+      <Filter>Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Estimation\IEstimator.h">
+      <Filter>Estimation</Filter>
+    </ClInclude>
+    <ClInclude Include="Estimation\DirectEstimation.h">
+      <Filter>Estimation</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="GeomagicCore.def" />
+  </ItemGroup>
+</Project>
