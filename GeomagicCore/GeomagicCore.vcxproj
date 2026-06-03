@@ -104,6 +104,7 @@
     <ClCompile Include="Control\JointController.cpp" />
     <ClCompile Include="Control\PIDController.cpp" />
     <ClCompile Include="Control\PolyTrajectory.cpp" />
+    <ClCompile Include="Control\MpcTrajectory.cpp" />
     <ClCompile Include="Estimation\DirectEstimation.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -118,6 +119,7 @@
     <ClInclude Include="Control\JointController.h" />
     <ClInclude Include="Control\PIDController.h" />
     <ClInclude Include="Control\PolyTrajectory.h" />
+    <ClInclude Include="Control\MpcTrajectory.h" />
     <ClInclude Include="Estimation\IEstimator.h" />
     <ClInclude Include="Estimation\DirectEstimation.h" />
   </ItemGroup>

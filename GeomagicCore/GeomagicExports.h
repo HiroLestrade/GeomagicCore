@@ -40,6 +40,12 @@ __declspec(dllexport) void  __cdecl GeomagicPolyTrajectory_Destroy(void* traj);
 __declspec(dllexport) void  __cdecl GeomagicPolyTrajectory_Evaluate(void* traj, double t,
     double* qd, double* qpd, double* qppd);
 
+// ── MPC Trajectory ───────────────────────────────────────────────────────────
+__declspec(dllexport) void* __cdecl GeomagicMpcTrajectory_Create();
+__declspec(dllexport) void  __cdecl GeomagicMpcTrajectory_Destroy(void* traj);
+__declspec(dllexport) void  __cdecl GeomagicMpcTrajectory_Evaluate(void* traj, double t,
+    double* qd, double* qpd, double* qppd);
+
 // ── Model ────────────────────────────────────────────────────────────────────
 __declspec(dllexport) void __cdecl GeomagicModel_ForwardKinematics(const double* q, double* p);
 __declspec(dllexport) int  __cdecl GeomagicModel_InverseKinematics(const double* p, double* q);

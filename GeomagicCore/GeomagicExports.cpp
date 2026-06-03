@@ -5,6 +5,7 @@
 #include "JointController.h"
 #include "PIDController.h"
 #include "PolyTrajectory.h"
+#include "MpcTrajectory.h"
 #include "GeomagicModel.h"
 #include "DirectEstimation.h"
 
@@ -182,6 +183,24 @@ void* __cdecl GeomagicDirectEstimation_Create()
 void __cdecl GeomagicDirectEstimation_Destroy(void* estimator)
 {
     delete static_cast<DirectEstimation*>(estimator);
+}
+
+// ── MPC Trajectory ───────────────────────────────────────────────────────────
+
+void* __cdecl GeomagicMpcTrajectory_Create()
+{
+    return new MpcTrajectory();
+}
+
+void __cdecl GeomagicMpcTrajectory_Destroy(void* traj)
+{
+    delete static_cast<MpcTrajectory*>(traj);
+}
+
+void __cdecl GeomagicMpcTrajectory_Evaluate(void* traj, double t,
+    double* qd, double* qpd, double* qppd)
+{
+    static_cast<MpcTrajectory*>(traj)->evaluate(t, qd, qpd, qppd);
 }
 
 // ── Joint Controller (free-form start) ───────────────────────────────────────
