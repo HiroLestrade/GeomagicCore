@@ -7,6 +7,9 @@
 #include "PolyTrajectory.h"
 #include "GeomagicModel.h"
 #include "DirectEstimation.h"
+#include "ATIForceSensor.h"
+
+#include <cstring>
 
 // ── Device ───────────────────────────────────────────────────────────────────
 
@@ -189,4 +192,53 @@ void __cdecl GeomagicDirectEstimation_Destroy(void* estimator)
 void __cdecl GeomagicController_Start(void* controller)
 {
     static_cast<JointController*>(controller)->start();
+}
+
+// ── ATI Force/Torque Sensor ──────────────────────────────────────────────────
+
+void* __cdecl GeomagicATISensor_Create()
+{
+    return new ATIForceSensor();
+}
+
+void __cdecl GeomagicATISensor_Destroy(void* sensor)
+{
+    delete static_cast<ATIForceSensor*>(sensor);
+}
+
+int __cdecl GeomagicATISensor_Initialize(void* sensor, const char* channels)
+{
+    return static_cast<ATIForceSensor*>(sensor)->initialize(channels) ? 1 : 0;
+}
+
+int __cdecl GeomagicATISensor_Read(void* sensor, double* ft)
+{
+    return static_cast<ATIForceSensor*>(sensor)->read(ft) ? 1 : 0;
+}
+
+int __cdecl GeomagicATISensor_Tare(void* sensor)
+{
+    return static_cast<ATIForceSensor*>(sensor)->tare() ? 1 : 0;
+}
+
+void __cdecl GeomagicATISensor_LoadDefaultCalibration(void* sensor)
+{
+    static_cast<ATIForceSensor*>(sensor)->loadDefaultCalibration();
+}
+
+void __cdecl GeomagicATISensor_SetCalibrationMatrix(void* sensor, const double* matrix)
+{
+    double m[6][6];
+    memcpy(m, matrix, sizeof(m));
+    static_cast<ATIForceSensor*>(sensor)->setCalibrationMatrix(m);
+}
+
+int __cdecl GeomagicATISensor_IsInitialized(void* sensor)
+{
+    return static_cast<ATIForceSensor*>(sensor)->isInitialized() ? 1 : 0;
+}
+
+void __cdecl GeomagicATISensor_Close(void* sensor)
+{
+    static_cast<ATIForceSensor*>(sensor)->close();
 }
