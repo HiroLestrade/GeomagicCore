@@ -49,6 +49,11 @@ __declspec(dllexport) void __cdecl GeomagicModel_GetJacobian(const double* q, do
 __declspec(dllexport) void* __cdecl GeomagicDirectEstimation_Create();
 __declspec(dllexport) void  __cdecl GeomagicDirectEstimation_Destroy(void* estimator);
 
+// Last Cartesian force estimate F_e = J^-T(q) * tau_e.
+// F[3] = { Fx(N), Fy(N), Fz(N) } expressed in the robot base frame.
+// All zeros before the first control tick with the estimator attached.
+__declspec(dllexport) void  __cdecl GeomagicDirectEstimation_GetForce(void* estimator, double* F);
+
 // ── ATI Force/Torque Sensor ──────────────────────────────────────────────────
 // Independent of the robot: create, initialize and read it on its own schedule.
 __declspec(dllexport) void* __cdecl GeomagicATISensor_Create();

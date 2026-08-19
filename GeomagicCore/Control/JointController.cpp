@@ -183,7 +183,9 @@ void JointController::tick()
             ei.q[i]    = q[i];
             ei.qpf[i]  = m_qpf[i];
             ei.qppf[i] = m_qppf[i];
-            ei.tau[i]  = taus[i];
+            // The model torques are N-m actually exerted by the motors, so the
+            // estimator must subtract the applied torque, not the commanded one.
+            ei.tau[i]  = GeomagicDevice::appliedTorque(taus[i]);
         }
         m_estimator->estimate(ei, m_tauE);
     }

@@ -187,6 +187,11 @@ void __cdecl GeomagicDirectEstimation_Destroy(void* estimator)
     delete static_cast<DirectEstimation*>(estimator);
 }
 
+void __cdecl GeomagicDirectEstimation_GetForce(void* estimator, double* F)
+{
+    static_cast<DirectEstimation*>(estimator)->getForce(F);
+}
+
 // ── Joint Controller (free-form start) ───────────────────────────────────────
 
 void __cdecl GeomagicController_Start(void* controller)

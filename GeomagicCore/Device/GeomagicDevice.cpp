@@ -96,6 +96,13 @@ void GeomagicDevice::setTorques(const double taus[3])
     m_taus[2] = taus[2];
 }
 
+double GeomagicDevice::appliedTorque(double tau)
+{
+    if (tau >  1.0) tau =  1.0;
+    if (tau < -1.0) tau = -1.0;
+    return tau;
+}
+
 void GeomagicDevice::runFrame()
 {
     // hdBeginFrame(m_hHD) establishes m_hHD as the current device for reads,
@@ -108,9 +115,11 @@ void GeomagicDevice::runFrame()
     m_q[1] = (m_state.position[1] - 3.78  * PI / 180.0) * (90.0 / 88.42);
     m_q[2] = (m_state.position[2] - m_state.position[1] + 6.76 * PI / 180.0 - PI / 2.0) * (45.0 / 43.54);
 
+    // 1500 = empirical N-m -> device-units gain for this unit (includes the
+    // motor constants); appliedTorque applies the sign-preserving saturation.
     HDdouble torque[3];
     for (int i = 0; i < 3; i++)
-        torque[i] = abs(m_taus[i]) > 1 ? 1500.0 : 1500.0 * m_taus[i];
+        torque[i] = 1500.0 * appliedTorque(m_taus[i]);
     torque[0] *= -1.0;
 
     // hdMakeCurrentDevice is required before writes (hdSetDoublev).

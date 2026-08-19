@@ -28,6 +28,14 @@ public:
     // Sets the torques the servo loop will apply on the next cycle.
     void setTorques(const double taus[3]);
 
+    // Torque (N-m) the motors actually apply for a commanded torque tau (N-m):
+    // the commanded value with the +-1 N-m sign-preserving saturation of runFrame.
+    // The effective scale was identified experimentally as ~1.0 (static-pose fit
+    // of the estimator bias, 2026-08-11): the 1500 device gain of runFrame already
+    // absorbs the motor constants, so commanded N-m ~= applied N-m.
+    // Used by the estimator so tau_e = model - tau uses the real applied torque.
+    static double appliedTorque(double tau);
+
     HHD          getHandle()     const { return m_hHD; }
     DeviceState& getState()            { return m_state; }
     bool         isInitialized() const { return m_initialized; }
