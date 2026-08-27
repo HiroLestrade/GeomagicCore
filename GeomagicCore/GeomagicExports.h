@@ -54,30 +54,6 @@ __declspec(dllexport) void  __cdecl GeomagicDirectEstimation_Destroy(void* estim
 // All zeros before the first control tick with the estimator attached.
 __declspec(dllexport) void  __cdecl GeomagicDirectEstimation_GetForce(void* estimator, double* F);
 
-// ── ATI Force/Torque Sensor ──────────────────────────────────────────────────
-// Independent of the robot: create, initialize and read it on its own schedule.
-__declspec(dllexport) void* __cdecl GeomagicATISensor_Create();
-__declspec(dllexport) void  __cdecl GeomagicATISensor_Destroy(void* sensor);
-
-// channels: DAQmx channel string, e.g. "Dev1/ai0:5" (6 channels, RSE, +-10 V).
-__declspec(dllexport) int   __cdecl GeomagicATISensor_Initialize(void* sensor, const char* channels);
-
-// Reads the sensor and applies the calibration matrix.
-// ft[6] = { Fx(N), Fy(N), Fz(N), Tx(N-m), Ty(N-m), Tz(N-m) }
-__declspec(dllexport) int   __cdecl GeomagicATISensor_Read(void* sensor, double* ft);
-
-// Captures the current reading as bias (tare). Call with the sensor unloaded.
-__declspec(dllexport) int   __cdecl GeomagicATISensor_Tare(void* sensor);
-
-// Loads the built-in calibration of the ATI Nano-17 S/N FT24902.
-__declspec(dllexport) void  __cdecl GeomagicATISensor_LoadDefaultCalibration(void* sensor);
-
-// matrix: 36 doubles in row-major order (row i, column j = matrix[i*6+j]).
-__declspec(dllexport) void  __cdecl GeomagicATISensor_SetCalibrationMatrix(void* sensor, const double* matrix);
-
-__declspec(dllexport) int   __cdecl GeomagicATISensor_IsInitialized(void* sensor);
-__declspec(dllexport) void  __cdecl GeomagicATISensor_Close(void* sensor);
-
 #ifdef __cplusplus
 }
 #endif

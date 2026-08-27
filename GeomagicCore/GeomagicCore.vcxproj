@@ -60,15 +60,15 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <CallingConvention>StdCall</CallingConvention>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Device;$(ProjectDir)Model;$(ProjectDir)Control;$(ProjectDir)Estimation;$(ProjectDir)Sensor;C:\OpenHaptics\Developer\3.5.0\include;C:\OpenHaptics\Developer\3.5.0\utilities\include;C:\Program Files (x86)\National Instruments\NI-DAQ\DAQmx ANSI C Dev\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Device;$(ProjectDir)Model;$(ProjectDir)Control;$(ProjectDir)Estimation;C:\OpenHaptics\Developer\3.5.0\include;C:\OpenHaptics\Developer\3.5.0\utilities\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <ModuleDefinitionFile>GeomagicCore.def</ModuleDefinitionFile>
-      <AdditionalLibraryDirectories>C:\OpenHaptics\Developer\3.5.0\utilities\lib\Win32\Debug;C:\OpenHaptics\Developer\3.5.0\lib\Win32\Debug;C:\Program Files (x86)\National Instruments\NI-DAQ\DAQmx ANSI C Dev\lib\msvc;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>hdu.lib;hd.lib;SnapConstraints.lib;HapticMouse.lib;glut32.lib;analysis.lib;winmm.lib;NIDAQmx.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\OpenHaptics\Developer\3.5.0\utilities\lib\Win32\Debug;C:\OpenHaptics\Developer\3.5.0\lib\Win32\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>hdu.lib;hd.lib;SnapConstraints.lib;HapticMouse.lib;glut32.lib;analysis.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
     </Link>
   </ItemDefinitionGroup>
@@ -83,15 +83,15 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <CallingConvention>StdCall</CallingConvention>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Device;$(ProjectDir)Model;$(ProjectDir)Control;$(ProjectDir)Estimation;$(ProjectDir)Sensor;C:\OpenHaptics\Developer\3.5.0\include;C:\OpenHaptics\Developer\3.5.0\utilities\include;C:\Program Files (x86)\National Instruments\NI-DAQ\DAQmx ANSI C Dev\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Device;$(ProjectDir)Model;$(ProjectDir)Control;$(ProjectDir)Estimation;C:\OpenHaptics\Developer\3.5.0\include;C:\OpenHaptics\Developer\3.5.0\utilities\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <ModuleDefinitionFile>GeomagicCore.def</ModuleDefinitionFile>
-      <AdditionalLibraryDirectories>C:\OpenHaptics\Developer\3.5.0\utilities\lib\Win32\Release;C:\OpenHaptics\Developer\3.5.0\lib\Win32\Release;C:\Program Files (x86)\National Instruments\NI-DAQ\DAQmx ANSI C Dev\lib\msvc;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>hdu.lib;hd.lib;SnapConstraints.lib;HapticMouse.lib;glut32.lib;analysis.lib;winmm.lib;NIDAQmx.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\OpenHaptics\Developer\3.5.0\utilities\lib\Win32\Release;C:\OpenHaptics\Developer\3.5.0\lib\Win32\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>hdu.lib;hd.lib;SnapConstraints.lib;HapticMouse.lib;glut32.lib;analysis.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
     </Link>
   </ItemDefinitionGroup>
@@ -105,7 +105,6 @@
     <ClCompile Include="Control\PIDController.cpp" />
     <ClCompile Include="Control\PolyTrajectory.cpp" />
     <ClCompile Include="Estimation\DirectEstimation.cpp" />
-    <ClCompile Include="Sensor\ATIForceSensor.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -121,9 +120,6 @@
     <ClInclude Include="Control\PolyTrajectory.h" />
     <ClInclude Include="Estimation\IEstimator.h" />
     <ClInclude Include="Estimation\DirectEstimation.h" />
-    <ClInclude Include="Sensor\IForceSensor.h" />
-    <ClInclude Include="Sensor\ATIForceSensor.h" />
-    <ClInclude Include="Sensor\ATICalibration.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="GeomagicCore.def" />
