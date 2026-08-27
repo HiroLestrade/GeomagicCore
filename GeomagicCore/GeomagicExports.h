@@ -45,6 +45,10 @@ __declspec(dllexport) void __cdecl GeomagicModel_ForwardKinematics(const double*
 __declspec(dllexport) int  __cdecl GeomagicModel_InverseKinematics(const double* p, double* q);
 __declspec(dllexport) void __cdecl GeomagicModel_GetJacobian(const double* q, double* Jm);
 
+// Rotation matrix from the base frame (0) to the end-effector frame, R30(q),
+// flattened row-major: R[i*3+j] = R30[i][j].
+__declspec(dllexport) void __cdecl GeomagicModel_GetRotation(const double* q, double* R);
+
 // ── Direct Estimation ────────────────────────────────────────────────────────
 __declspec(dllexport) void* __cdecl GeomagicDirectEstimation_Create();
 __declspec(dllexport) void  __cdecl GeomagicDirectEstimation_Destroy(void* estimator);

@@ -172,6 +172,16 @@ void __cdecl GeomagicModel_GetJacobian(const double* q, double* Jm)
             Jm[i * 3 + j] = J[i][j];
 }
 
+void __cdecl GeomagicModel_GetRotation(const double* q, double* R)
+{
+    double o6[3], R06[3][3], J[3][3];
+    GeomagicModel::computeKinematics(q, o6, R06, J);
+    // Row-major: R[i*3+j] = R06[i][j]
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++)
+            R[i * 3 + j] = R06[i][j];
+}
+
 // ── Direct Estimation ────────────────────────────────────────────────────────
 
 void* __cdecl GeomagicDirectEstimation_Create()
