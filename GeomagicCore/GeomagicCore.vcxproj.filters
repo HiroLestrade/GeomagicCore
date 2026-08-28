@@ -38,6 +38,15 @@
     <ClCompile Include="Estimation\DirectEstimation.cpp">
       <Filter>Estimation</Filter>
     </ClCompile>
+    <ClCompile Include="Estimation\LevantDifferentiator.cpp">
+      <Filter>Estimation</Filter>
+    </ClCompile>
+    <ClCompile Include="Estimation\MomentumEstimator.cpp">
+      <Filter>Estimation</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\BilateralController.cpp">
+      <Filter>Control</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -72,6 +81,15 @@
     </ClInclude>
     <ClInclude Include="Estimation\DirectEstimation.h">
       <Filter>Estimation</Filter>
+    </ClInclude>
+    <ClInclude Include="Estimation\LevantDifferentiator.h">
+      <Filter>Estimation</Filter>
+    </ClInclude>
+    <ClInclude Include="Estimation\MomentumEstimator.h">
+      <Filter>Estimation</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\BilateralController.h">
+      <Filter>Control</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -58,6 +58,34 @@ __declspec(dllexport) void  __cdecl GeomagicDirectEstimation_Destroy(void* estim
 // All zeros before the first control tick with the estimator attached.
 __declspec(dllexport) void  __cdecl GeomagicDirectEstimation_GetForce(void* estimator, double* F);
 
+// -- Bilateral Controller (Guajardo Eqs. 3.1-3.11) ---------------------------
+// isLocal: 1 for the local robot (3.1), 0 for the remote one (3.2).
+__declspec(dllexport) void* __cdecl GeomagicBilateralController_Create(int isLocal);
+__declspec(dllexport) void  __cdecl GeomagicBilateralController_Destroy(void* controller);
+__declspec(dllexport) void  __cdecl GeomagicBilateralController_SetGains(void* controller,
+    const double* ka, const double* kp, const double* kf,
+    const double* lambda, const double* kbeta, const double* kgamma);
+// This robot's own estimator: source of tauhat_i in (3.10).
+__declspec(dllexport) void  __cdecl GeomagicBilateralController_SetEstimator(void* controller, void* estimator);
+// The other end of the channel: q_di (3.13) and tau_di (3.9).
+__declspec(dllexport) void  __cdecl GeomagicBilateralController_SetPeer(void* controller,
+    void* peerDevice, void* peerEstimator);
+// Bounds L and M of Assumption 3.1 for the two internal differentiators.
+// M = 0 for a constant L; a non-zero M adds a zeta = 0.21 mode at 2.93*M rad/s
+// straight inside the torque loop.
+__declspec(dllexport) void  __cdecl GeomagicBilateralController_SetDifferentiatorBounds(
+    void* controller, double L, double M);
+
+// -- Momentum Estimator (Guajardo Eqs. 3.35-3.43) ---------------------------
+// isLocal: 1 estimates tau_h (3.38), 0 estimates tau_e (3.39).
+__declspec(dllexport) void* __cdecl GeomagicMomentumEstimator_Create(int isLocal);
+__declspec(dllexport) void  __cdecl GeomagicMomentumEstimator_Destroy(void* estimator);
+__declspec(dllexport) void  __cdecl GeomagicMomentumEstimator_SetGains(void* estimator,
+    const double* k, const double* ku);
+__declspec(dllexport) void  __cdecl GeomagicMomentumEstimator_SetDifferentiatorBounds(
+    void* estimator, double L, double M);
+__declspec(dllexport) void  __cdecl GeomagicMomentumEstimator_GetEstimate(void* estimator, double* tau);
+
 #ifdef __cplusplus
 }
 #endif
