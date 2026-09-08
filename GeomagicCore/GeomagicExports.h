@@ -58,32 +58,63 @@ __declspec(dllexport) void  __cdecl GeomagicDirectEstimation_Destroy(void* estim
 // All zeros before the first control tick with the estimator attached.
 __declspec(dllexport) void  __cdecl GeomagicDirectEstimation_GetForce(void* estimator, double* F);
 
+// -- Bilateral Loop (single loop driving both robots) ------------------------
+// Owns both controllers and both estimators; the handles it returns stay valid
+// until the loop is destroyed and must not be freed by the caller.
+__declspec(dllexport) void* __cdecl GeomagicBilateralLoop_Create(
+    void* localDevice, void* remoteDevice, double sampleTime);
+__declspec(dllexport) void  __cdecl GeomagicBilateralLoop_Destroy(void* loop);
+__declspec(dllexport) void* __cdecl GeomagicBilateralLoop_GetLocalController(void* loop);
+__declspec(dllexport) void* __cdecl GeomagicBilateralLoop_GetRemoteController(void* loop);
+__declspec(dllexport) void* __cdecl GeomagicBilateralLoop_GetLocalEstimator(void* loop);
+__declspec(dllexport) void* __cdecl GeomagicBilateralLoop_GetRemoteEstimator(void* loop);
+__declspec(dllexport) void  __cdecl GeomagicBilateralLoop_Start(void* loop);
+__declspec(dllexport) void  __cdecl GeomagicBilateralLoop_Stop(void* loop);
+__declspec(dllexport) int   __cdecl GeomagicBilateralLoop_IsRunning(void* loop);
+// Tick log. Each row is 25 doubles:
+//   t, qL[3], qR[3], vRawL[3], vRawR[3], vFiltL[3], vFiltR[3], tauL[3], tauR[3]
+// Cleared on Start; recording stops when the buffer fills (120 s at 500 Hz).
+__declspec(dllexport) int __cdecl GeomagicBilateralLoop_GetLogStride();
+__declspec(dllexport) int __cdecl GeomagicBilateralLoop_GetLogRowCount(void* loop);
+__declspec(dllexport) int __cdecl GeomagicBilateralLoop_CopyLog(void* loop,
+    double* dest, int maxRows);
+// Bounds L and M of Assumption 3.1 for one robot's differentiators. The loop
+// owns them: one order-3 on the robot's own position, shared by its controller
+// and its estimator, and one order-2 on the peer's position.
+// M is the tracking bandwidth, L the relay amplitude. L = 1, M = 50 is the
+// pairing that works on this hardware; a large L with M = 0 chatters into the
+// torque command.
+__declspec(dllexport) void  __cdecl GeomagicBilateralLoop_SetLocalDifferentiatorBounds(
+    void* loop, double L, double M);
+__declspec(dllexport) void  __cdecl GeomagicBilateralLoop_SetRemoteDifferentiatorBounds(
+    void* loop, double L, double M);
+// First-order low-pass on the differentiator outputs, in rad/s, applied before
+// they reach the control law and the estimator. Reference values: 1.0 on the
+// robot's own qhat'/qhat'', 0.7 on the peer's qhat'_di. Pass 0 to disable.
+__declspec(dllexport) void  __cdecl GeomagicBilateralLoop_SetVelocityFilter(
+    void* loop, double lambdaOwn, double lambdaPeer);
+// Velocity estimator: 0 = Levant (Section 3.1.1), 1 = filtered finite
+// difference. Under 1 the SetVelocityFilter low-pass is bypassed.
+__declspec(dllexport) void __cdecl GeomagicBilateralLoop_SetVelocitySource(
+    void* loop, int source);
+__declspec(dllexport) void __cdecl GeomagicBilateralLoop_SetDirtyLambda(
+    void* loop, double lambda);
+
 // -- Bilateral Controller (Guajardo Eqs. 3.1-3.11) ---------------------------
-// isLocal: 1 for the local robot (3.1), 0 for the remote one (3.2).
-__declspec(dllexport) void* __cdecl GeomagicBilateralController_Create(int isLocal);
-__declspec(dllexport) void  __cdecl GeomagicBilateralController_Destroy(void* controller);
+// Handles come from GeomagicBilateralLoop_Get*Controller.
 __declspec(dllexport) void  __cdecl GeomagicBilateralController_SetGains(void* controller,
     const double* ka, const double* kp, const double* kf,
     const double* lambda, const double* kbeta, const double* kgamma);
-// This robot's own estimator: source of tauhat_i in (3.10).
-__declspec(dllexport) void  __cdecl GeomagicBilateralController_SetEstimator(void* controller, void* estimator);
-// The other end of the channel: q_di (3.13) and tau_di (3.9).
-__declspec(dllexport) void  __cdecl GeomagicBilateralController_SetPeer(void* controller,
-    void* peerDevice, void* peerEstimator);
-// Bounds L and M of Assumption 3.1 for the two internal differentiators.
-// M = 0 for a constant L; a non-zero M adds a zeta = 0.21 mode at 2.93*M rad/s
-// straight inside the torque loop.
-__declspec(dllexport) void  __cdecl GeomagicBilateralController_SetDifferentiatorBounds(
-    void* controller, double L, double M);
+// Scales tau_di in (3.1)/(3.2). 1.0 = the law as written, 0.0 = position-only.
+__declspec(dllexport) void  __cdecl GeomagicBilateralController_SetForceChannelGain(
+    void* controller, double gain);
 
 // -- Momentum Estimator (Guajardo Eqs. 3.35-3.43) ---------------------------
-// isLocal: 1 estimates tau_h (3.38), 0 estimates tau_e (3.39).
-__declspec(dllexport) void* __cdecl GeomagicMomentumEstimator_Create(int isLocal);
-__declspec(dllexport) void  __cdecl GeomagicMomentumEstimator_Destroy(void* estimator);
+// Handles come from GeomagicBilateralLoop_Get*Estimator.
 __declspec(dllexport) void  __cdecl GeomagicMomentumEstimator_SetGains(void* estimator,
     const double* k, const double* ku);
-__declspec(dllexport) void  __cdecl GeomagicMomentumEstimator_SetDifferentiatorBounds(
-    void* estimator, double L, double M);
+// For display. Inside the loop the estimate reaches the other controller
+// without going through here.
 __declspec(dllexport) void  __cdecl GeomagicMomentumEstimator_GetEstimate(void* estimator, double* tau);
 
 #ifdef __cplusplus

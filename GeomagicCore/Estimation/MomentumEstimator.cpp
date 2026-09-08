@@ -27,10 +27,7 @@ namespace
 
 MomentumEstimator::MomentumEstimator(Role role)
     : m_role(role)
-    , m_diff(true)
 {
-    InitializeCriticalSection(&m_cs);
-
     // Kh = Ke = 20 I, Kuh = Kue = 0.01 I (Section 4.1).
     for (int i = 0; i < 3; i++)
     {
@@ -40,45 +37,28 @@ MomentumEstimator::MomentumEstimator(Role role)
     reset();
 }
 
-MomentumEstimator::~MomentumEstimator()
-{
-    DeleteCriticalSection(&m_cs);
-}
-
-void MomentumEstimator::setDifferentiatorBounds(double L, double M)
-{
-    m_diff.setBounds(L, M);
-}
-
 void MomentumEstimator::setGains(const Gains& gains)
 {
-    EnterCriticalSection(&m_cs);
     m_gains = gains;
-    LeaveCriticalSection(&m_cs);
 }
 
 void MomentumEstimator::reset()
 {
-    m_diff.reset();
-    EnterCriticalSection(&m_cs);
     m_tau[0] = m_tau[1] = m_tau[2] = 0.0;
-    LeaveCriticalSection(&m_cs);
 }
 
 void MomentumEstimator::getEstimate(double tau[3]) const
 {
-    EnterCriticalSection(&m_cs);
     for (int i = 0; i < 3; i++)
         tau[i] = m_tau[i];
-    LeaveCriticalSection(&m_cs);
 }
 
 void MomentumEstimator::estimate(const EstimatorInput& in, double tau_e[3])
 {
-    // Velocity and acceleration estimates, Eqs. (3.29)-(3.30). The control
-    // loop's dirty-derivative filter is not used here.
-    double qhp[3], qhpp[3];
-    m_diff.update(in.q, in.dt, qhp, qhpp);
+    // Velocity and acceleration estimates, Eqs. (3.29)-(3.30), computed once
+    // per robot by BilateralLoop and shared with the controller.
+    const double* qhp  = in.qpf;
+    const double* qhpp = in.qppf;
 
     double H[3][3], C[3][3], G[3];
     GeomagicModel::computeDynamics(in.q, qhp, NULL, H, C, G);
@@ -108,7 +88,6 @@ void MomentumEstimator::estimate(const EstimatorInput& in, double tau_e[3])
         taut[i] = CTqp - D[i] * qhp[i] - G[i] + in.tau[i];
     }
 
-    EnterCriticalSection(&m_cs);
     for (int i = 0; i < 3; i++)
     {
         // (3.38) for the local robot, (3.39) for the remote one.
@@ -123,5 +102,4 @@ void MomentumEstimator::estimate(const EstimatorInput& in, double tau_e[3])
 
         tau_e[i] = m_tau[i];
     }
-    LeaveCriticalSection(&m_cs);
 }

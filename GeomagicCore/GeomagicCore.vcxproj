@@ -106,8 +106,10 @@
     <ClCompile Include="Control\PolyTrajectory.cpp" />
     <ClCompile Include="Estimation\DirectEstimation.cpp" />
     <ClCompile Include="Estimation\LevantDifferentiator.cpp" />
+    <ClCompile Include="Estimation\DirtyDifferentiator.cpp" />
     <ClCompile Include="Estimation\MomentumEstimator.cpp" />
     <ClCompile Include="Control\BilateralController.cpp" />
+    <ClCompile Include="Control\BilateralLoop.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -124,8 +126,10 @@
     <ClInclude Include="Estimation\IEstimator.h" />
     <ClInclude Include="Estimation\DirectEstimation.h" />
     <ClInclude Include="Estimation\LevantDifferentiator.h" />
+    <ClInclude Include="Estimation\DirtyDifferentiator.h" />
     <ClInclude Include="Estimation\MomentumEstimator.h" />
     <ClInclude Include="Control\BilateralController.h" />
+    <ClInclude Include="Control\BilateralLoop.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="GeomagicCore.def" />

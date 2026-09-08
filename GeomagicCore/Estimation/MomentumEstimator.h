@@ -1,9 +1,6 @@
 #pragma once
 
 #include "IEstimator.h"
-#include "LevantDifferentiator.h"
-
-#include <Windows.h>
 
 /// Residual-based external-torque estimator of Section 3.1.2 in Guajardo,
 /// "Force Estimation for Bilateral Teleoperation of Robot Manipulators with
@@ -26,6 +23,17 @@
 /// The role only selects the sign convention of (3.38) vs (3.39): Local
 /// estimates tau_h (the human torque on the local robot), Remote estimates
 /// tau_e (the environment torque on the remote robot).
+///
+/// This class owns no differentiator: qhat' and qhat'' arrive as
+/// EstimatorInput::qpf and ::qppf, computed once per robot by BilateralLoop and
+/// shared with that robot's BilateralController. Running a second copy over the
+/// same encoder signal would put two disagreeing velocity estimates in the same
+/// torque loop, which the reference implementation does not do.
+///
+/// Not thread-safe by design. BilateralLoop drives both estimators from one
+/// thread, so the exchange needs no synchronisation; getEstimate() is a plain
+/// copy meant for the UI, where a torn read would only blink one displayed
+/// value.
 class GEOMAGICCORE_API MomentumEstimator : public IEstimator
 {
 public:
@@ -38,26 +46,21 @@ public:
     };
 
     explicit MomentumEstimator(Role role);
-    ~MomentumEstimator();
 
     void setGains(const Gains& gains);
 
-    /// Bounds of Assumption 3.1 for the internal velocity differentiator.
-    void setDifferentiatorBounds(double L, double M);
-
     void reset()                                             override;
+
+    /// in.qpf carries qhat' (3.29) and in.qppf carries qhat'' (3.30); in.q the
+    /// measured position and in.tau the torque actually applied.
     void estimate(const EstimatorInput& in, double tau_e[3]) override;
 
-    /// Copies the last estimate. Safe to call from another thread: the
-    /// bilateral controller of the *other* robot reads it from its own control
-    /// loop as tau_di of (3.9).
+    /// Copies the last estimate. For display; inside the control loop the
+    /// estimate reaches the other controller through BilateralLoop.
     void getEstimate(double tau[3]) const;
 
 private:
-    const Role           m_role;
-    Gains                m_gains;
-    LevantDifferentiator m_diff;   // (3.23)-(3.30), gives qhat' and qhat''
-    double               m_tau[3]; // tauhat_h / tauhat_e
-
-    mutable CRITICAL_SECTION m_cs;
+    const Role m_role;
+    Gains      m_gains;
+    double     m_tau[3];   // tauhat_h / tauhat_e
 };

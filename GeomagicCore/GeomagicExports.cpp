@@ -9,6 +9,7 @@
 #include "DirectEstimation.h"
 #include "MomentumEstimator.h"
 #include "BilateralController.h"
+#include "BilateralLoop.h"
 
 // ── Device ───────────────────────────────────────────────────────────────────
 
@@ -208,18 +209,101 @@ void __cdecl GeomagicController_Start(void* controller)
     static_cast<JointController*>(controller)->start();
 }
 
+// -- Bilateral Loop -----------------------------------------------------------
+
+void* __cdecl GeomagicBilateralLoop_Create(void* localDevice, void* remoteDevice,
+    double sampleTime)
+{
+    return new BilateralLoop(*static_cast<GeomagicDevice*>(localDevice),
+                             *static_cast<GeomagicDevice*>(remoteDevice),
+                             sampleTime);
+}
+
+void __cdecl GeomagicBilateralLoop_Destroy(void* loop)
+{
+    delete static_cast<BilateralLoop*>(loop);
+}
+
+void* __cdecl GeomagicBilateralLoop_GetLocalController(void* loop)
+{
+    return &static_cast<BilateralLoop*>(loop)->localController();
+}
+
+void* __cdecl GeomagicBilateralLoop_GetRemoteController(void* loop)
+{
+    return &static_cast<BilateralLoop*>(loop)->remoteController();
+}
+
+void* __cdecl GeomagicBilateralLoop_GetLocalEstimator(void* loop)
+{
+    return &static_cast<BilateralLoop*>(loop)->localEstimator();
+}
+
+void* __cdecl GeomagicBilateralLoop_GetRemoteEstimator(void* loop)
+{
+    return &static_cast<BilateralLoop*>(loop)->remoteEstimator();
+}
+
+void __cdecl GeomagicBilateralLoop_Start(void* loop)
+{
+    static_cast<BilateralLoop*>(loop)->start();
+}
+
+void __cdecl GeomagicBilateralLoop_Stop(void* loop)
+{
+    static_cast<BilateralLoop*>(loop)->stop();
+}
+
+int __cdecl GeomagicBilateralLoop_IsRunning(void* loop)
+{
+    return static_cast<BilateralLoop*>(loop)->isRunning() ? 1 : 0;
+}
+
+int __cdecl GeomagicBilateralLoop_GetLogStride()
+{
+    return BilateralLoop::LogStride;
+}
+
+int __cdecl GeomagicBilateralLoop_GetLogRowCount(void* loop)
+{
+    return static_cast<BilateralLoop*>(loop)->logRowCount();
+}
+
+int __cdecl GeomagicBilateralLoop_CopyLog(void* loop, double* dest, int maxRows)
+{
+    return static_cast<BilateralLoop*>(loop)->copyLog(dest, maxRows);
+}
+
+void __cdecl GeomagicBilateralLoop_SetLocalDifferentiatorBounds(void* loop,
+    double L, double M)
+{
+    static_cast<BilateralLoop*>(loop)->setLocalDifferentiatorBounds(L, M);
+}
+
+void __cdecl GeomagicBilateralLoop_SetRemoteDifferentiatorBounds(void* loop,
+    double L, double M)
+{
+    static_cast<BilateralLoop*>(loop)->setRemoteDifferentiatorBounds(L, M);
+}
+
+void __cdecl GeomagicBilateralLoop_SetVelocityFilter(void* loop,
+    double lambdaOwn, double lambdaPeer)
+{
+    static_cast<BilateralLoop*>(loop)->setVelocityFilter(lambdaOwn, lambdaPeer);
+}
+
+void __cdecl GeomagicBilateralLoop_SetVelocitySource(void* loop, int source)
+{
+    static_cast<BilateralLoop*>(loop)->setVelocitySource(
+        source == 0 ? BilateralLoop::Levant : BilateralLoop::Dirty);
+}
+
+void __cdecl GeomagicBilateralLoop_SetDirtyLambda(void* loop, double lambda)
+{
+    static_cast<BilateralLoop*>(loop)->setDirtyLambda(lambda);
+}
+
 // -- Bilateral Controller -----------------------------------------------------
-
-void* __cdecl GeomagicBilateralController_Create(int isLocal)
-{
-    return new BilateralController(isLocal ? BilateralController::Local
-                                           : BilateralController::Remote);
-}
-
-void __cdecl GeomagicBilateralController_Destroy(void* controller)
-{
-    delete static_cast<BilateralController*>(controller);
-}
 
 void __cdecl GeomagicBilateralController_SetGains(void* controller,
     const double* ka, const double* kp, const double* kf,
@@ -238,32 +322,13 @@ void __cdecl GeomagicBilateralController_SetGains(void* controller,
     static_cast<BilateralController*>(controller)->setGains(g);
 }
 
-void __cdecl GeomagicBilateralController_SetEstimator(void* controller, void* estimator)
+void __cdecl GeomagicBilateralController_SetForceChannelGain(void* controller,
+    double gain)
 {
-    static_cast<BilateralController*>(controller)->setEstimator(
-        static_cast<MomentumEstimator*>(estimator));
-}
-
-void __cdecl GeomagicBilateralController_SetPeer(void* controller,
-    void* peerDevice, void* peerEstimator)
-{
-    static_cast<BilateralController*>(controller)->setPeer(
-        static_cast<GeomagicDevice*>(peerDevice),
-        static_cast<MomentumEstimator*>(peerEstimator));
+    static_cast<BilateralController*>(controller)->setForceChannelGain(gain);
 }
 
 // -- Momentum Estimator -------------------------------------------------------
-
-void* __cdecl GeomagicMomentumEstimator_Create(int isLocal)
-{
-    return new MomentumEstimator(isLocal ? MomentumEstimator::Local
-                                         : MomentumEstimator::Remote);
-}
-
-void __cdecl GeomagicMomentumEstimator_Destroy(void* estimator)
-{
-    delete static_cast<MomentumEstimator*>(estimator);
-}
 
 void __cdecl GeomagicMomentumEstimator_SetGains(void* estimator,
     const double* k, const double* ku)
@@ -280,16 +345,4 @@ void __cdecl GeomagicMomentumEstimator_SetGains(void* estimator,
 void __cdecl GeomagicMomentumEstimator_GetEstimate(void* estimator, double* tau)
 {
     static_cast<MomentumEstimator*>(estimator)->getEstimate(tau);
-}
-
-void __cdecl GeomagicBilateralController_SetDifferentiatorBounds(void* controller,
-    double L, double M)
-{
-    static_cast<BilateralController*>(controller)->setDifferentiatorBounds(L, M);
-}
-
-void __cdecl GeomagicMomentumEstimator_SetDifferentiatorBounds(void* estimator,
-    double L, double M)
-{
-    static_cast<MomentumEstimator*>(estimator)->setDifferentiatorBounds(L, M);
 }

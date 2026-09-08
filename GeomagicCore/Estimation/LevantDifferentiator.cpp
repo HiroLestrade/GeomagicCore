@@ -14,12 +14,11 @@ namespace
     const double MU1  = 3.0;
     const double MU0  = 2.0;
 
-    // Defaults. L is a bound on the highest derivative reconstructed; 500 is
-    // generous for hand-driven motion of the Touch at T = 2 ms, where the
-    // residual chatter it leaves is O(L*T^2) = 2 mrad/s in velocity.
-    // M = 0 because L is constant here — see the header.
-    const double DEFAULT_L = 500.0;
-    const double DEFAULT_M = 0.0;
+    // Defaults: the pairing the reference implementation runs on this
+    // hardware, and the one DirectEstimation already uses. Small relay,
+    // tracking from the linear mu_k*M terms. See the header before changing.
+    const double DEFAULT_L = 1.0;
+    const double DEFAULT_M = 50.0;
 
     double sgn(double x)
     {
@@ -37,7 +36,7 @@ LevantDifferentiator::LevantDifferentiator(bool withAcceleration)
 void LevantDifferentiator::setBounds(double L, double M)
 {
     m_L   = (L > 0.0) ? L : DEFAULT_L;
-    m_M   = (M > 0.0) ? M : 0.0;
+    m_M   = (M >= 0.0) ? M : DEFAULT_M;
     m_L13 = pow(m_L, 1.0 / 3.0);
     m_L12 = sqrt(m_L);
 }

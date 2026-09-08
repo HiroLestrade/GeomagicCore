@@ -19,19 +19,30 @@
 /// (3.24) and is inconsistent with a two-state design.
 ///
 /// L and M are the bounds of Assumption 3.1: L bounds the highest derivative
-/// being reconstructed, and M bounds |L'|/L, Eqs. (3.46)-(3.47). The mu_k*M
-/// terms exist only to track a time-varying L. Here L is a constant, so L' = 0
-/// and M = 0 satisfies the assumption — which is the default, and it matters:
-/// a non-zero M turns the differentiator into a lightly damped resonator
-/// (zeta = 0.21 at 2.93*M rad/s, independent of L), and that mode sits inside
-/// the torque loop when the estimate feeds a controller.
+/// being reconstructed, and M bounds |L'|/L, Eqs. (3.46)-(3.47). In the
+/// discretised differentiator they do very different jobs, and the pairing
+/// matters more than either value alone:
+///
+///   M is the tracking bandwidth. The mu_k*M terms are the linear part of the
+///     differentiator; they are what follows the signal.
+///   L is the relay amplitude. The last stage is -lambda_0*L*sign(s), so the
+///     top state moves by lambda_0*L*T every tick whatever the input does.
+///     At T = 2 ms: L = 1 gives 0.0022 per tick, L = 500 gives 1.1.
+///
+/// Reading Assumption 3.1 as "L constant, therefore M = 0" is correct about the
+/// assumption and wrong about this implementation: it removes what tracks and
+/// keeps only what chatters. The working pairing on this hardware is L = 1,
+/// M = 50 — small relay, bandwidth from the linear terms. A large L with M = 0
+/// puts a sawtooth straight into the torque command when the estimate feeds a
+/// controller.
 class GEOMAGICCORE_API LevantDifferentiator
 {
 public:
     explicit LevantDifferentiator(bool withAcceleration);
 
-    /// L: bound on the highest derivative (|q'''| for order 3, |q''| for
-    /// order 2). M: bound on |L'|/L; leave at 0 for a constant L.
+    /// L: relay amplitude, also the bound on the highest derivative (|q'''|
+    /// for order 3, |q''| for order 2). M: tracking bandwidth, the bound on
+    /// |L'|/L. See the class comment before changing either.
     void setBounds(double L, double M);
 
     /// Discards the internal states; the next update() re-seeds them from q.
